@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BusTrack — Live College Bus Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#060709;--bg2:#0b0e13;--bg3:#101419;--card:#0d1117;
+  --border:#181f2a;--border2:#1f2d3f;--border3:#263447;
+  --accent:#2563eb;--accent2:#1d4ed8;--accent-glow:#2563eb22;
+  --cyan:#0ea5e9;--green:#10b981;--red:#f43f5e;--amber:#f59e0b;--purple:#7c3aed;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#475569;--dim:#1e293b;
+  --fh:'Bricolage Grotesque',sans-serif;--fb:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+  --r:8px;--r2:12px;--r3:16px;
+  --nav-h:56px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--fb);overflow-x:hidden;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ─── SCREENS ─── */
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex;animation:pgIn .22s cubic-bezier(.16,1,.3,1)}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ─── TOPNAV ─── */
+nav,.nav{
+  height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+.logo{font-family:var(--fh);font-size:1.05rem;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:6px;color:var(--text)}
+.logo-icon{width:26px;height:26px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.logo span{color:var(--text2);font-weight:300}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-divider{width:1px;height:18px;background:var(--border2);margin:0 4px}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;height:32px;border-radius:var(--r);font-size:12.5px;font-weight:500;cursor:pointer;font-family:var(--fb);border:none;transition:all .15s ease;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 1px 2px #0004,inset 0 1px 0 #ffffff18}.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 12px var(--accent-glow)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}.btn-outline:hover{background:var(--bg3);color:var(--text);border-color:var(--border3)}
+.btn-ghost{background:transparent;color:var(--text3);border:none;font-size:12px}.btn-ghost:hover{color:var(--text2);background:var(--bg3)}
+.btn-danger{background:#f43f5e12;color:var(--red);border:1px solid #f43f5e20}.btn-danger:hover{background:#f43f5e20}
+.btn-success{background:#10b98112;color:var(--green);border:1px solid #10b98120}.btn-success:hover{background:#10b98120}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+.btn-xs{height:24px;padding:0 8px;font-size:11px;border-radius:6px}
+.btn-icon{width:32px;height:32px;padding:0;border-radius:var(--r)}
+
+/* ─── FORM ELEMENTS ─── */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:2rem;width:100%;max-width:420px}
+.form-card h2{font-family:var(--fh);font-size:1.15rem;font-weight:700;margin-bottom:.25rem;letter-spacing:-.02em}
+.form-card .sub{color:var(--text2);font-size:13px;line-height:1.65;margin-bottom:1.4rem}
+.fg{margin-bottom:.9rem}
+.fg label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem}
+.fg label .opt{font-weight:400;color:var(--dim);text-transform:none;letter-spacing:0;font-size:10px;background:var(--bg3);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+.fg input,.fg select,.fg textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);
+  padding:8px 11px;color:var(--text);font-family:var(--fb);font-size:13px;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.fg input::placeholder{color:var(--text3)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.fg select option{background:var(--bg2)}
+.fg textarea{resize:vertical;min-height:68px;line-height:1.55}
+.fg .hint{font-size:11px;color:var(--text3);margin-top:.3rem;line-height:1.5}
+.form-btn{
+  width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--r);
+  padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--fb);
+  margin-top:.5rem;transition:background .15s,transform .1s;
+  box-shadow:0 1px 2px #0006,inset 0 1px 0 #ffffff18;
+  letter-spacing:.01em;
+}
+.form-btn:hover{background:var(--accent2)}.form-btn:active{transform:scale(.99)}
+.form-link{text-align:center;margin-top:.85rem;font-size:12.5px;color:var(--text3)}
+.form-link a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.form-link a:hover{text-decoration:underline}
+
+/* ─── LAYOUT ─── */
+.center{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;background:var(--bg)}
+.dash-layout{flex:1;display:grid;grid-template-columns:216px 1fr;min-height:calc(100vh - var(--nav-h))}
+
+/* ─── SIDEBAR ─── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.sb-logo-area{padding:1rem 1rem .5rem;border-bottom:1px solid var(--border);margin-bottom:.25rem}
+.sb-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);padding:.75rem 1rem .25rem}
+.sb-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px 7px 1rem;margin:1px .5rem;
+  font-size:13px;cursor:pointer;color:var(--text2);
+  border-radius:var(--r);transition:all .12s;user-select:none;
+}
+.sb-item:hover{background:var(--bg3);color:var(--text)}
+.sb-item.active{background:var(--accent-glow);color:#60a5fa;font-weight:500}
+.sb-item .sb-icon{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;background:var(--bg3);
+  transition:background .12s;
+}
+.sb-item.active .sb-icon{background:var(--accent);font-size:13px}
+.sb-item .sb-label{flex:1}
+.sb-footer{margin-top:auto;padding:.75rem;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--r);cursor:pointer}
+.sb-user:hover{background:var(--bg3)}
+.sb-avatar{width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-user-info{flex:1;min-width:0}
+.sb-user-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:10.5px;color:var(--text3)}
+
+/* ─── MAIN CONTENT ─── */
+.main{background:var(--bg);overflow-y:auto;padding:1.5rem 1.75rem}
+.tab-pane{display:none}.tab-pane.active{display:block;animation:pgIn .18s ease}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.4rem}
+.page-hdr h1{font-family:var(--fh);font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
+.page-hdr .meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text3)}
+
+/* ─── STAT CARDS ─── */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.metric{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:1rem 1.1rem;position:relative;overflow:hidden;
+}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+.metric.c-blue::before{background:var(--accent)}
+.metric.c-green::before{background:var(--green)}
+.metric.c-amber::before{background:var(--amber)}
+.metric.c-purple::before{background:var(--purple)}
+.metric .m-label{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;font-weight:600}
+.metric .m-val{font-family:var(--fh);font-size:1.65rem;font-weight:700;line-height:1;letter-spacing:-.03em}
+.metric .m-hint{font-size:11px;color:var(--text3);margin-top:.3rem}
+
+/* ─── TABLE ─── */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:1.25rem}
+.table-hdr{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--border)}
+.table-hdr h3{font-size:13px;font-weight:600;color:var(--text)}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--bg3)}
+th{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+td{font-size:13px;padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text2)}
+td strong{color:var(--text);font-weight:500}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#ffffff03}
+td code{font-family:var(--fm);font-size:11.5px;color:var(--cyan);background:#0ea5e912;padding:2px 6px;border-radius:4px;border:1px solid #0ea5e918}
+
+/* ─── BADGES ─── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-green{background:#10b98114;color:#34d399;border:1px solid #10b98122}
+.b-red{background:#f43f5e14;color:#fb7185;border:1px solid #f43f5e22}
+.b-amber{background:#f59e0b14;color:#fbbf24;border:1px solid #f59e0b22}
+.b-blue{background:#2563eb14;color:#60a5fa;border:1px solid #2563eb22}
+.b-purple{background:#7c3aed14;color:#a78bfa;border:1px solid #7c3aed22}
+.b-cyan{background:#0ea5e914;color:#38bdf8;border:1px solid #0ea5e922}
+.b-dim{background:var(--bg3);color:var(--text3);border:1px solid var(--border2)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* ─── BUS CARDS ─── */
+.bus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:.85rem}
+.bus-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:1.1rem;position:relative;overflow:hidden;
+  transition:border-color .18s,transform .18s;
+}
+.bus-card:hover{border-color:var(--border3);transform:translateY(-1px)}
+.bus-card .top-stripe{position:absolute;top:0;left:0;right:0;height:2px}
+.bus-card.run .top-stripe{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.bus-card.stop .top-stripe{background:var(--amber)}
+.bus-card.full .top-stripe{background:var(--red)}
+.bus-num{font-family:var(--fh);font-size:.95rem;font-weight:700;letter-spacing:-.01em;color:var(--text);margin-bottom:2px}
+.bus-rt{font-size:12px;color:var(--text3);margin-bottom:.85rem;line-height:1.45}
+.stats-row{display:flex;gap:6px;margin-bottom:.75rem}
+.stat-pill{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:7px 9px}
+.stat-pill .sp-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-weight:600;margin-bottom:3px}
+.stat-pill .sp-v{font-size:.95rem;font-weight:600;font-family:var(--fh);line-height:1}
+.occ-bar{height:3px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:.75rem}
+.occ-fill{height:100%;border-radius:999px;transition:width .7s ease}
+.occ-fill.ok{background:var(--green)}.occ-fill.warn{background:var(--amber)}.occ-fill.full{background:var(--red)}
+.arduino-pill{
+  display:flex;align-items:center;gap:6px;padding:6px 9px;
+  border-radius:var(--r);border:1px solid var(--border2);background:var(--bg3);
+  margin-bottom:.75rem;
+}
+.arduino-pill.linked{border-color:#0ea5e922;background:#0ea5e908}
+.arduino-pill .ap-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);font-weight:600;flex-shrink:0}
+.arduino-pill .ap-val{font-family:var(--fm);font-size:11.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arduino-pill.linked .ap-val{color:var(--cyan)}
+.live-chip{font-size:9px;font-weight:700;letter-spacing:.06em;background:var(--green);color:#052e16;padding:2px 5px;border-radius:4px;flex-shrink:0}
+.card-actions{display:flex;gap:5px;flex-wrap:wrap}
+.bus-stops-txt{font-size:11.5px;color:var(--text3);margin-bottom:.7rem;line-height:1.5}
+
+/* ─── MAP BOX ─── */
+.map-box{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  height:240px;position:relative;overflow:hidden;margin-bottom:1.25rem;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+}
+.map-grid{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 40px,var(--border) 40px,var(--border) 40.5px),
+    repeating-linear-gradient(90deg,transparent,transparent 40px,var(--border) 40px,var(--border) 40.5px);
+  opacity:.35;
+}
+.map-dot{
+  width:12px;height:12px;border-radius:50%;background:var(--accent);z-index:2;
+  animation:gps-pulse 2.4s ease-in-out infinite;
+}
+@keyframes gps-pulse{
+  0%,100%{box-shadow:0 0 0 0 #2563eb44,0 0 0 4px #2563eb22}
+  50%{box-shadow:0 0 0 8px #2563eb08,0 0 0 16px #2563eb04}
+}
+.map-lbl{font-size:12.5px;color:var(--text2);z-index:2;font-weight:500}
+.map-sub{font-size:11px;color:var(--text3);z-index:2}
+
+/* ─── MODAL ─── */
+.overlay{display:none;position:fixed;inset:0;background:#00000099;backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);
+  width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
+  padding:1.75rem;animation:pgIn .2s ease;
+}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-hdr h3{font-family:var(--fh);font-size:1rem;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:.4rem}
+.modal-close{width:28px;height:28px;border:none;background:var(--bg3);border-radius:6px;cursor:pointer;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all .12s}
+.modal-close:hover{background:var(--border2);color:var(--text)}
+.stop-row{display:flex;gap:6px;margin-bottom:5px;align-items:center}
+.stop-row input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:7px 10px;color:var(--text);font-family:var(--fb);font-size:13px;outline:none;transition:border-color .15s}
+.stop-row input:focus{border-color:var(--accent)}
+.stop-row input::placeholder{color:var(--text3)}
+.stop-row .rm{width:30px;height:30px;border:1px solid var(--border2);background:var(--bg3);border-radius:6px;cursor:pointer;color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .12s}
+.stop-row .rm:hover{color:var(--red);border-color:var(--red)}
+.stop-num{width:20px;font-size:11px;color:var(--text3);text-align:right;flex-shrink:0;font-family:var(--fm)}
+
+/* ─── ROUTE STOPS ─── */
+.route-line{list-style:none}
+.route-line li{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;border-bottom:1px solid var(--border);color:var(--text2)}
+.route-line li:last-child{border-bottom:none}
+.stop-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.stop-dot.done{background:var(--green)}
+.stop-dot.now{background:var(--amber);animation:gps-pulse 2s infinite}
+.stop-dot.next{background:var(--border3)}
+
+/* ─── PENDING CARDS ─── */
+.pend-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:.9rem 1rem;margin-bottom:.6rem;
+  display:flex;align-items:center;gap:.85rem;transition:opacity .3s;
+}
+.pend-avatar{
+  width:38px;height:38px;border-radius:9px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0;
+}
+.pend-info{flex:1;min-width:0}
+.pend-info strong{display:block;font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pend-info span{font-size:11.5px;color:var(--text3)}
+.pend-actions{display:flex;gap:5px;flex-shrink:0}
+
+/* ─── CODE BOX ─── */
+.code-box{
+  background:var(--bg3);border:1px solid var(--accent);border-radius:var(--r);
+  padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;margin:.8rem 0;
+}
+.code-val{font-family:var(--fm);font-size:1.25rem;font-weight:500;letter-spacing:.22em;color:var(--accent)}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;top:1rem;right:1rem;z-index:999;
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--r);
+  padding:.6rem .9rem;font-size:12.5px;display:none;max-width:260px;
+  animation:slideIn .25s cubic-bezier(.16,1,.3,1);
+  border-left:2px solid var(--green);color:var(--text2);
+}
+.toast.err{border-left-color:var(--red)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+
+/* ─── ROLE TABS ─── */
+.role-tabs{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:3px;gap:3px;margin-bottom:1.2rem}
+.role-tab{flex:1;padding:6px;border:none;border-radius:calc(var(--r) - 2px);font-family:var(--fb);font-size:12.5px;font-weight:500;cursor:pointer;background:transparent;color:var(--text3);transition:all .15s}
+.role-tab.active{background:var(--accent);color:#fff;box-shadow:0 1px 3px #0004}
+
+/* ─── EMPTY STATE ─── */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-state .ei{font-size:2rem;margin-bottom:.65rem;display:block;opacity:.5}
+.empty-state p{font-size:13px;line-height:1.7;color:var(--text3)}
+
+/* ─── CHAT ─── */
+.chat-fab{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:90;
+  width:44px;height:44px;border-radius:12px;
+  background:var(--accent);border:none;color:#fff;font-size:.95rem;
+  cursor:pointer;box-shadow:0 4px 16px var(--accent-glow),0 2px 4px #0006;
+  transition:transform .15s,box-shadow .15s;
+}
+.chat-fab:hover{transform:scale(1.05);box-shadow:0 6px 20px var(--accent-glow)}
+.chat-panel{
+  position:fixed;bottom:4.5rem;right:1.5rem;width:295px;
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);
+  z-index:90;display:none;flex-direction:column;
+  box-shadow:0 16px 48px #000a;max-height:400px;
+}
+.chat-panel.open{display:flex}
+.chat-header{padding:.65rem .9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.chat-header-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.chat-msgs{flex:1;overflow-y:auto;padding:.6rem;display:flex;flex-direction:column;gap:.4rem;min-height:0}
+.chat-inp{display:flex;gap:.35rem;padding:.45rem;border-top:1px solid var(--border);flex-shrink:0}
+.chat-inp input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:5px 9px;color:var(--text);font-family:var(--fb);font-size:12.5px;outline:none;transition:border-color .15s}
+.chat-inp input::placeholder{color:var(--text3)}
+.chat-inp input:focus{border-color:var(--accent)}
+.chat-inp button{background:var(--accent);border:none;border-radius:6px;padding:5px 10px;color:#fff;cursor:pointer;font-size:13px;transition:background .12s}
+.chat-inp button:hover{background:var(--accent2)}
+.msg{padding:6px 10px;border-radius:10px;font-size:12.5px;line-height:1.55;max-width:90%;word-break:break-word}
+.msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.msg.ai{background:var(--bg3);border:1px solid var(--border);color:var(--text2);align-self:flex-start;border-radius:10px 10px 10px 2px}
+
+/* ─── LIVE INDICATOR ─── */
+.live-time{font-size:11.5px;color:var(--text3);font-variant-numeric:tabular-nums;font-family:var(--fm)}
+.live-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--green);letter-spacing:.03em}
+.live-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 2s ease-in-out infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 2px #10b98130}50%{opacity:.5;box-shadow:none}}
+
+/* ─── INFO ROW ─── */
+.info-row{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;font-size:12.5px;display:flex;align-items:center;gap:6px;margin-bottom:1rem;color:var(--text3)}
+.info-row strong{color:var(--text)}
+
+/* ─── SECTION DIVIDER ─── */
+.section-sep{height:1px;background:var(--border);margin:1rem 0}
+
+/* ─── LOGIN SPLIT ─── */
+.login-wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.login-brand{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:3rem;position:relative;overflow:hidden}
+.login-form-side{display:flex;align-items:center;justify-content:center;padding:2.5rem;background:var(--bg)}
+.brand-grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 60px,var(--border) 60px,var(--border) 60.5px),repeating-linear-gradient(90deg,transparent,transparent 60px,var(--border) 60px,var(--border) 60.5px);opacity:.3}
+.brand-orb{position:absolute;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,#2563eb0d,transparent 65%);top:-100px;right:-60px}
+.brand-logo{position:relative;z-index:1;margin-bottom:auto}
+.brand-tagline{position:relative;z-index:1}
+.brand-tagline h1{font-family:var(--fh);font-size:2.1rem;font-weight:800;line-height:1.15;letter-spacing:-.04em;margin-bottom:.75rem;max-width:320px}
+.brand-tagline p{font-size:13px;color:var(--text2);line-height:1.7;max-width:295px;margin-bottom:2rem}
+.brand-stats{display:flex;gap:1.75rem}
+.bstat-item{text-align:left}
+.bstat-item .bsi-val{font-family:var(--fh);font-size:1.3rem;font-weight:800;color:var(--accent);letter-spacing:-.03em}
+.bstat-item .bsi-lbl{font-size:11px;color:var(--text3);margin-top:1px;letter-spacing:.02em}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:700px){
+  .login-wrap{grid-template-columns:1fr}
+  .login-brand{display:none}
+  .dash-layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .bus-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════ -->
+<div class="page active" id="pg-login">
+  <div class="login-wrap">
+    <!-- LEFT BRAND -->
+    <div class="login-brand">
+      <div class="brand-grid"></div>
+      <div class="brand-orb"></div>
+      <div class="brand-logo">
+        <div class="logo" style="font-size:1rem">
+          <div class="logo-icon"><svg viewBox="0 0 16 16"><path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/></svg></div>
+          BusTrack <span style="margin-left:2px">Platform</span>
+        </div>
+      </div>
+      <div class="brand-tagline">
+        <h1>Real-time bus tracking for every college</h1>
+        <p>Live GPS · FSR seat counting · Route tracking — one open platform, free for students across India.</p>
+        <div class="brand-stats">
+          <div class="bstat-item"><div class="bsi-val">GPS</div><div class="bsi-lbl">Live tracking</div></div>
+          <div class="bstat-item"><div class="bsi-val">FSR</div><div class="bsi-lbl">Seat sensors</div></div>
+          <div class="bstat-item"><div class="bsi-val">Open</div><div class="bsi-lbl">Free platform</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT FORM -->
+    <div class="login-form-side">
+      <div style="width:100%;max-width:340px">
+        <p style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem">Sign in</p>
+        <h2 style="font-family:var(--fh);font-size:1.4rem;font-weight:700;letter-spacing:-.03em;margin-bottom:1.4rem">Welcome back</h2>
+
+        <div class="role-tabs">
+          <button class="role-tab active" id="rtab-student" onclick="switchRole('student')">Student</button>
+          <button class="role-tab" id="rtab-admin" onclick="switchRole('admin')">College Admin</button>
+        </div>
+
+        <div id="lform-student">
+          <div class="fg"><label>College Code</label><input id="l-code" placeholder="e.g. SVCE-4821" oninput="this.value=this.value.toUpperCase()"/></div>
+          <div class="fg"><label>Mobile Number</label><input id="l-mob" type="tel" placeholder="+91 98765 43210"/></div>
+          <button class="form-btn" onclick="loginAs('student')">Continue as Student →</button>
+          <div class="form-link">New student? <a onclick="show('pg-sreg')">Register with college code</a></div>
+        </div>
+
+        <div id="lform-admin" style="display:none">
+          <div class="fg"><label>Email or Mobile</label><input id="l-aid" placeholder="admin@college.edu.in"/></div>
+          <div class="fg"><label>Password</label><input id="l-apw" type="password" placeholder="••••••••"/></div>
+          <button class="form-btn" onclick="loginAs('admin')">Continue as Admin →</button>
+          <div class="form-link">New college? <a onclick="show('pg-areg')">Register your college</a></div>
+        </div>
+
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);text-align:center">
+          <a onclick="loginSuper()" style="font-size:11.5px;color:var(--text3);cursor:pointer;transition:color .15s;letter-spacing:.01em" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text3)'">⚡ Super admin access</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ADMIN REGISTER
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-areg">
+  <nav><div class="logo">Bus<em>Track</em></div><button class="btn btn-ghost btn-sm" onclick="show('pg-login')">← Back</button></nav>
+  <div class="center">
+    <div class="form-card">
+      <h2>Register College Admin</h2>
+      <p class="sub">Submit your details for super admin review. You'll receive your unique college code once approved.</p>
+      <div class="fg"><label>College Name</label><input id="ar-cn" placeholder="e.g. Sri Venkateswara College of Engg."/></div>
+      <div class="fg"><label>Your Full Name</label><input id="ar-nm" placeholder="Transport coordinator name"/></div>
+      <div class="fg"><label>Official Email</label><input id="ar-em" type="email" placeholder="you@college.edu.in"/></div>
+      <div class="fg"><label>Mobile Number</label><input id="ar-mb" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="fg"><label>Staff / Employee ID</label><input id="ar-si" placeholder="As per college records"/></div>
+      <div class="fg"><label>Set Password</label><input id="ar-pw" type="password" placeholder="You'll use this to login"/></div>
+      <div class="fg"><label>ID Card</label>
+        <div onclick="toast('✓ ID card attached')" style="border:1.5px dashed var(--border2);border-radius:var(--rad);padding:1.1rem;text-align:center;cursor:pointer;font-size:.82rem;color:var(--muted);transition:border-color .18s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border2)'">📎 Click to upload college ID card (JPG / PDF)</div>
+      </div>
+      <button class="form-btn" onclick="submitAdminReg()">Submit for Verification</button>
+      <div class="form-link">Already approved? <a onclick="show('pg-login')">Login here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ADMIN PENDING
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-apend">
+  <nav><div class="logo">Bus<em>Track</em></div></nav>
+  <div class="center" style="flex-direction:column;gap:1.2rem;text-align:center">
+    <div style="font-size:3.5rem">⏳</div>
+    <h2 style="font-family:var(--fh);font-size:1.5rem;font-weight:700">Awaiting Super Admin Approval</h2>
+    <p style="color:var(--muted);font-size:.85rem;max-width:380px;line-height:1.7">Your details have been submitted. The BusTrack super admin will review and approve your account. You'll receive an SMS and email once approved — usually within 24 hours.</p>
+    <div class="code-box" style="max-width:320px;margin:.5rem auto">
+      <div class="code-val" id="pend-refid">BT-ADM-00000</div>
+      <span class="badge b-blue">Reference ID</span>
+    </div>
+    <button class="btn btn-outline" onclick="show('pg-login')">← Back to Login</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STUDENT REGISTER STEP 1 (code entry)
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-sreg">
+  <nav><div class="logo">Bus<em>Track</em></div><button class="btn btn-ghost btn-sm" onclick="show('pg-login')">← Back</button></nav>
+  <div class="center" style="flex-direction:column;text-align:center;gap:1.2rem">
+    <div style="font-size:2.8rem">🎓</div>
+    <h2 style="font-family:var(--fh);font-size:1.5rem;font-weight:700">Enter Your College Code</h2>
+    <p style="color:var(--muted);font-size:.85rem;max-width:300px;line-height:1.6">Get this from your college transport admin or your college notice board.</p>
+    <input id="sr-code" placeholder="XXXX-0000" oninput="this.value=this.value.toUpperCase()" style="background:var(--card);border:2px solid var(--border);border-radius:var(--rad);padding:.9rem 1.2rem;font-size:1.4rem;font-family:'Courier New',monospace;letter-spacing:.2em;text-align:center;color:var(--text);outline:none;width:220px;transition:border-color .18s" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'"/>
+    <button class="btn btn-primary" style="padding:.65rem 2rem;font-size:.9rem" onclick="verifyCode()">Continue →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STUDENT REGISTER STEP 2 (details)
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-sregfill">
+  <nav>
+    <div class="logo">Bus<em>Track</em></div>
+    <span class="badge b-blue" id="sreg-badge">College</span>
+  </nav>
+  <div class="center">
+    <div class="form-card">
+      <h2>Create Your Account</h2>
+      <p class="sub">One-time setup. You'll stay logged in automatically after this.</p>
+      <div class="info-row" id="sreg-college-info"><span>✓</span> Linked to <strong id="sreg-college-name">College</strong></div>
+      <div class="fg"><label>Full Name</label><input id="sf-name" placeholder="As per your college ID"/></div>
+      <div class="fg"><label>Roll Number</label><input id="sf-roll" placeholder="e.g. 22CS101"/></div>
+      <div class="fg"><label>Department</label>
+        <select id="sf-dept">
+          <option>Computer Science & Engineering</option>
+          <option>Electronics & Communication</option>
+          <option>Mechanical Engineering</option>
+          <option>Civil Engineering</option>
+          <option>Information Technology</option>
+          <option>Electrical & Electronics</option>
+          <option>Artificial Intelligence & Data Science</option>
+        </select>
+      </div>
+      <div class="fg"><label>Mobile Number</label><input id="sf-mob" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="fg"><label>Your Bus Route</label><select id="sf-route"><option value="">— Select your pickup route —</option></select></div>
+      <button class="form-btn" onclick="registerStudent()">Register & Open App</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STUDENT DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-sdash">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/></svg></div>
+      BusTrack
+    </div>
+    <div class="nav-right">
+      <span class="badge b-blue" id="sd-badge">College</span>
+      <div class="nav-divider"></div>
+      <span class="live-time" id="sd-clock"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">Track</div>
+      <div class="sb-item active" onclick="sTab('map',this)"><span class="sb-icon">🗺</span><span class="sb-label">Live Map</span></div>
+      <div class="sb-item" onclick="sTab('all',this)"><span class="sb-icon">🚌</span><span class="sb-label">All Buses</span></div>
+      <div class="sb-item" onclick="sTab('route',this)"><span class="sb-icon">📍</span><span class="sb-label">My Route</span></div>
+      <div class="sb-section">Account</div>
+      <div class="sb-item" onclick="sTab('profile',this)"><span class="sb-icon">👤</span><span class="sb-label">Profile</span></div>
+    </div>
+    <div class="main">
+      <!-- MAP TAB -->
+      <div class="tab-pane active" id="stab-map">
+        <div class="page-hdr"><h1>Live Bus Map</h1><div class="meta"><span><span class="live-badge"></span><span class="live-time" id="sd-livetime"></span></span></div></div>
+        <div class="map-box">
+          <div class="map-grid"></div>
+          <div class="map-dot"></div>
+          <div class="map-lbl">GPS tracking active — buses moving live</div>
+          <div class="map-sub">Mapbox / Google Maps integration point</div>
+        </div>
+        <div class="bus-grid" id="sd-bus-cards"></div>
+      </div>
+      <!-- ALL BUSES TAB -->
+      <div class="tab-pane" id="stab-all">
+        <div class="page-hdr"><h1>All Buses</h1></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Bus No.</th><th>Route</th><th>Seats Free</th><th>ETA</th><th>Status</th></tr></thead>
+          <tbody id="sd-bus-table"></tbody></table>
+        </div>
+      </div>
+      <!-- MY ROUTE TAB -->
+      <div class="tab-pane" id="stab-route">
+        <div class="page-hdr"><h1>My Route</h1></div>
+        <div id="sd-route-view"></div>
+      </div>
+      <!-- PROFILE TAB -->
+      <div class="tab-pane" id="stab-profile">
+        <div class="page-hdr"><h1>Profile</h1></div>
+        <div class="form-card" style="max-width:400px">
+          <div class="fg"><label>Name</label><input id="sdp-name" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Roll Number</label><input id="sdp-roll" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Department</label><input id="sdp-dept" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Mobile</label><input id="sdp-mob" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>College</label><input id="sdp-college" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Bus Route</label><input id="sdp-route" readonly style="opacity:.65"/></div>
+          <button class="btn btn-danger" style="width:100%;height:36px;margin-top:.5rem;justify-content:center" onclick="doLogout()">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-adash">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/></svg></div>
+      BusTrack
+    </div>
+    <div class="nav-right">
+      <span class="badge b-green"><span class="dot"></span>Verified Admin</span>
+      <div class="nav-divider"></div>
+      <span class="live-time" id="ad-clock"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">Overview</div>
+      <div class="sb-item active" onclick="aTab('overview',this)"><span class="sb-icon">📊</span><span class="sb-label">Dashboard</span></div>
+      <div class="sb-item" onclick="aTab('buses',this)"><span class="sb-icon">🚌</span><span class="sb-label">My Buses</span></div>
+      <div class="sb-item" onclick="aTab('students',this)"><span class="sb-icon">🎓</span><span class="sb-label">Students</span></div>
+      <div class="sb-section">Settings</div>
+      <div class="sb-item" onclick="aTab('code',this)"><span class="sb-icon">🔑</span><span class="sb-label">College Code</span></div>
+      <div class="sb-item" onclick="aTab('profile',this)"><span class="sb-icon">⚙️</span><span class="sb-label">Profile</span></div>
+    </div>
+    <div class="main">
+      <!-- OVERVIEW -->
+      <div class="tab-pane active" id="atab-overview">
+        <div class="page-hdr"><h1>Dashboard</h1><div class="meta"><span><span class="live-badge"></span><span class="live-time" id="ad-livetime"></span></span></div></div>
+        <div class="metrics" id="ad-metrics"></div>
+        <div class="table-wrap">
+          <div class="table-hdr"><h3>Live Bus Status</h3></div>
+          <table><thead><tr><th>Bus No.</th><th>Route</th><th>Status</th><th>Seats Free</th><th>Arduino ID</th><th>Last Ping</th></tr></thead>
+          <tbody id="ad-bus-table"></tbody></table>
+        </div>
+      </div>
+      <!-- BUSES -->
+      <div class="tab-pane" id="atab-buses">
+        <div class="page-hdr"><h1>My Buses</h1><button class="btn btn-primary btn-sm" onclick="openBusModal()">+ Add Bus</button></div>
+        <div class="bus-grid" id="ad-bus-cards"></div>
+        <div class="empty-state" id="ad-buses-empty" style="display:none"><span class="ei">🚌</span><p>No buses yet.<br/>Click <strong>+ Add Bus</strong> to add your first bus.</p></div>
+      </div>
+      <!-- STUDENTS -->
+      <div class="tab-pane" id="atab-students">
+        <div class="page-hdr"><h1>Registered Students</h1></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Roll No.</th><th>Department</th><th>Route</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody id="ad-stud-table"></tbody></table>
+        </div>
+        <div class="empty-state" id="ad-stud-empty" style="display:none"><span class="ei">🎓</span><p>No students registered yet.<br/>Share your college code with students.</p></div>
+      </div>
+      <!-- CODE -->
+      <div class="tab-pane" id="atab-code">
+        <div class="page-hdr"><h1>College Code</h1></div>
+        <div class="form-card" style="max-width:420px">
+          <h2>Your Unique College Code</h2>
+          <p class="sub">Share this code with your students. They use it to register on BusTrack and link to your college.</p>
+          <div class="code-box">
+            <div class="code-val" id="ad-code-display">—</div>
+            <button class="btn btn-primary btn-sm" onclick="copyCode()">Copy</button>
+          </div>
+          <p style="font-size:.75rem;color:var(--muted);line-height:1.6">This code is permanent and unique to your college. Only share with enrolled students — do not post publicly.</p>
+        </div>
+      </div>
+      <!-- PROFILE -->
+      <div class="tab-pane" id="atab-profile">
+        <div class="page-hdr"><h1>Admin Profile</h1></div>
+        <div class="form-card" style="max-width:400px">
+          <div class="fg"><label>College</label><input id="adp-college" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Name</label><input id="adp-name" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Email</label><input id="adp-email" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>Mobile</label><input id="adp-mob" readonly style="opacity:.65"/></div>
+          <div class="fg"><label>College Code</label><input id="adp-code" readonly style="opacity:.65;font-family:'Courier New',monospace;letter-spacing:.08em"/></div>
+          <button class="btn btn-danger" style="width:100%;height:36px;margin-top:.5rem;justify-content:center" onclick="doLogout()">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: SUPER ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-xdash">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/></svg></div>
+      BusTrack
+    </div>
+    <div class="nav-right">
+      <span class="badge b-purple">⚡ Super Admin</span>
+      <div class="nav-divider"></div>
+      <span class="live-time" id="xd-clock"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">Platform</div>
+      <div class="sb-item active" onclick="xTab('pending',this)"><span class="sb-icon">⏳</span><span class="sb-label">Pending Approvals</span></div>
+      <div class="sb-item" onclick="xTab('colleges',this)"><span class="sb-icon">🏫</span><span class="sb-label">All Colleges</span></div>
+      <div class="sb-item" onclick="xTab('allbuses',this)"><span class="sb-icon">🚌</span><span class="sb-label">All Buses</span></div>
+      <div class="sb-item" onclick="xTab('overview',this)"><span class="sb-icon">📊</span><span class="sb-label">Overview</span></div>
+    </div>
+    <div class="main">
+      <!-- PENDING -->
+      <div class="tab-pane active" id="xtab-pending">
+        <div class="page-hdr"><h1>Pending Admin Approvals</h1></div>
+        <div id="xd-pend-list"></div>
+        <div class="empty-state" id="xd-pend-empty" style="display:none"><span class="ei">✅</span><p>All clear! No pending approvals.</p></div>
+      </div>
+      <!-- COLLEGES -->
+      <div class="tab-pane" id="xtab-colleges">
+        <div class="page-hdr"><h1>All Colleges</h1><button class="btn btn-primary btn-sm" onclick="openCollegeModal()">+ Add College Directly</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>College Name</th><th>Admin</th><th>Code</th><th>Buses</th><th>Students</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="xd-col-table"></tbody></table>
+        </div>
+        <div class="empty-state" id="xd-col-empty" style="display:none"><span class="ei">🏫</span><p>No colleges registered yet.</p></div>
+      </div>
+      <!-- ALL BUSES -->
+      <div class="tab-pane" id="xtab-allbuses">
+        <div class="page-hdr"><h1>All Buses (Platform-wide)</h1></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Bus No.</th><th>College</th><th>Route</th><th>Total Seats</th><th>Free Now</th><th>Arduino ID</th><th>Status</th></tr></thead>
+          <tbody id="xd-bus-table"></tbody></table>
+        </div>
+      </div>
+      <!-- OVERVIEW -->
+      <div class="tab-pane" id="xtab-overview">
+        <div class="page-hdr"><h1>Platform Overview</h1></div>
+        <div class="metrics" id="xd-metrics"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: ADD BUS
+═══════════════════════════════════════════ -->
+<div class="overlay" id="modal-bus" onclick="closeIfBg(event,'modal-bus')">
+  <div class="modal"><div class="modal-hdr"><h3>
+    <h3>🚌 Add New Bus</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem">
+      <div class="fg"><label>Bus Registration No.</label><input id="mb-num" placeholder="e.g. TN-01-AB-1234" oninput="this.value=this.value.toUpperCase()"/></div>
+      <div class="fg"><label>Total Seats</label><input id="mb-seats" type="number" value="40" min="1" max="80"/></div>
+      <div class="fg"><label>Driver Name</label><input id="mb-drv" placeholder="Driver full name"/></div>
+      <div class="fg"><label>Driver Mobile</label><input id="mb-dmob" placeholder="+91 XXXXX XXXXX"/></div>
+    </div>
+    <div class="fg"><label>GPS Device ID <span style="color:var(--dim)">(optional)</span></label><input id="mb-gps" placeholder="GPS tracker serial or IMEI number"/></div>
+    <div class="fg"><label>Arduino Device No. <span style="color:var(--dim)">(for FSR seat counting)</span></label>
+      <input id="mb-arduino" placeholder="e.g. ARD-BUS-001 or MAC/serial of Arduino Mega" oninput="this.value=this.value.toUpperCase()"/>
+      <div style="margin-top:.35rem;font-size:.72rem;color:var(--dim);line-height:1.5">This links the physical Arduino Mega on this bus to BusTrack for live seat count updates via FSR sensors.</div>
+    </div>
+    <div class="fg"><label>Route Name</label><input id="mb-route" placeholder="e.g. Tambaram → College Gate"/></div>
+    <div class="fg">
+      <label>Stops <span style="color:var(--dim);text-transform:none;letter-spacing:0">(add in order)</span></label>
+      <div id="stops-wrap"></div>
+      <button class="btn btn-outline btn-sm" style="margin-top:.5rem;width:100%" onclick="addStop()">+ Add Stop</button>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:1.2rem">
+      <button class="form-btn" style="margin-top:0" onclick="saveBus()">Save Bus</button>
+      <button class="btn btn-outline" style="padding:.7rem 1.2rem" onclick="closeModal('modal-bus')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: ADD COLLEGE (super admin)
+═══════════════════════════════════════════ -->
+<div class="overlay" id="modal-college" onclick="closeIfBg(event,'modal-college')">
+  <div class="modal"><div class="modal-hdr"><h3>
+    <h3>🏫 Add College Directly</h3>
+    <div class="fg"><label>College Name</label><input id="mc-cn" placeholder="Full official name of the college"/></div>
+    <div class="fg"><label>Admin Name</label><input id="mc-nm" placeholder="Transport coordinator / admin name"/></div>
+    <div class="fg"><label>Admin Email</label><input id="mc-em" type="email" placeholder="admin@college.edu.in"/></div>
+    <div class="fg"><label>Admin Mobile</label><input id="mc-mb" placeholder="+91 XXXXX XXXXX"/></div>
+    <div class="fg"><label>Admin Password</label><input id="mc-pw" type="password" placeholder="Admin will use this to login"/></div>
+    <div style="display:flex;gap:.75rem;margin-top:.5rem">
+      <button class="form-btn" style="margin-top:0" onclick="saveCollege()">Add & Approve</button>
+      <button class="btn btn-outline" style="padding:.7rem 1.2rem" onclick="closeModal('modal-college')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     AI CHAT
+═══════════════════════════════════════════ -->
+<button class="chat-fab" onclick="toggleChat()">✦</button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-header">
+    <div class="chat-header-title">✦ BusTrack AI</div>
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <span class="live-time" id="chat-clock" style="font-size:.7rem"></span>
+      <button onclick="toggleChat()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;line-height:1;padding:.1rem">✕</button>
+    </div>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-inp">
+    <input id="chat-input" placeholder="Ask about your bus..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('bt2_'+k)); } catch { return null; } },
+  set: (k,v) => localStorage.setItem('bt2_'+k, JSON.stringify(v)),
+  colleges: () => S.get('colleges') || [],
+  pending:  () => S.get('pending')  || [],
+  students: () => S.get('students') || [],
+  buses:    () => S.get('buses')    || [],
+  session:  () => S.get('session'),
+  saveColleges: v => S.set('colleges',v),
+  savePending:  v => S.set('pending',v),
+  saveStudents: v => S.set('students',v),
+  saveBuses:    v => S.set('buses',v),
+  saveSession:  v => S.set('session',v),
+};
+if(!S.get('superadmin')) S.set('superadmin',{email:'superadmin@bustrack.io',pass:'super123'});
+
+// ══════════════════════════════════════════
+// LIVE DATA (in-memory)
+// ══════════════════════════════════════════
+const live = {}; // busId -> { free, eta }
+
+function initLive() {
+  S.buses().forEach(b => {
+    if (!live[b.id]) live[b.id] = { free: b.seats, eta: Math.floor(5 + Math.random()*25) };
+  });
+}
+
+let liveTimer = null;
+function startLive() {
+  initLive();
+  if (liveTimer) clearInterval(liveTimer);
+  liveTimer = setInterval(tickLive, 3800);
+  setInterval(tickClock, 1000);
+  tickClock();
+}
+function stopLive() { if(liveTimer) { clearInterval(liveTimer); liveTimer = null; } }
+
+function tickLive() {
+  S.buses().forEach(b => {
+    if (!live[b.id]) live[b.id] = { free: b.seats, eta: 15 };
+    const d = live[b.id];
+    const delta = Math.floor(Math.random()*3) - 1;
+    d.free = Math.max(0, Math.min(b.seats, d.free + delta));
+    if (b.status === 'running' && d.eta > 0 && Math.random() < .28)
+      d.eta = Math.max(0, d.eta - 1);
+  });
+  refreshLiveViews();
+  document.querySelectorAll('.last-ping').forEach(el => {
+    el.textContent = Math.floor(5 + Math.random()*55) + 's ago';
+  });
+}
+
+function tickClock() {
+  const t = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.querySelectorAll('.live-time').forEach(el => el.textContent = t);
+}
+
+function refreshLiveViews() {
+  const sess = S.session();
+  if (!sess) return;
+  if (sess.role === 'student') {
+    const active = document.querySelector('#pg-sdash .tab-pane.active');
+    if (active?.id === 'stab-map') renderStudentBusCards();
+    if (active?.id === 'stab-all') renderStudentBusTable();
+  }
+  if (sess.role === 'admin') {
+    const active = document.querySelector('#pg-adash .tab-pane.active');
+    if (active?.id === 'atab-overview') renderAdminOverview();
+    if (active?.id === 'atab-buses') renderAdminBusCards();
+  }
+  if (sess.role === 'super') {
+    const active = document.querySelector('#pg-xdash .tab-pane.active');
+    if (active?.id === 'xtab-allbuses') renderXAllBuses();
+  }
+}
+
+// ══════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════
+function show(pgId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pgId).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function toast(msg, err=false) {
+  const el = document.getElementById('toast');
+  el.textContent = (err ? '✕  ' : '✓  ') + msg;
+  el.className = 'toast' + (err ? ' err' : '');
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display='none', 3200);
+}
+
+function switchRole(role) {
+  document.getElementById('lform-student').style.display = role==='student' ? 'block' : 'none';
+  document.getElementById('lform-admin').style.display   = role==='admin'   ? 'block' : 'none';
+  document.getElementById('rtab-student').classList.toggle('active', role==='student');
+  document.getElementById('rtab-admin').classList.toggle('active',   role==='admin');
+}
+
+function setTab(scope, tabId, el) {
+  const prefix = scope + 'tab-';
+  document.querySelectorAll('#pg-'+scope+'dash .tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById(prefix + tabId).classList.add('active');
+  document.querySelectorAll('#pg-'+scope+'dash .sb-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+function sTab(t,el) { setTab('s',t,el); renderStudentTab(t); }
+function aTab(t,el) { setTab('a',t,el); renderAdminTab(t); }
+function xTab(t,el) { setTab('x',t,el); renderSuperTab(t); }
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeIfBg(e,id) { if(e.target === document.getElementById(id)) closeModal(id); }
+
+function freeColor(free, total) {
+  if (free === 0) return 'var(--red)';
+  const pct = free/total;
+  return pct < .25 ? 'var(--amber)' : 'var(--green)';
+}
+function statusBadge(bus, free) {
+  if (free === 0)              return '<span class="badge b-red"><span class="dot"></span>Full</span>';
+  if (bus.status==='running')  return '<span class="badge b-green"><span class="dot"></span>Running</span>';
+  if (bus.status==='stopped')  return '<span class="badge b-amber"><span class="dot"></span>Stopped</span>';
+  return '<span class="badge b-dim">Idle</span>';
+}
+function busClass(bus, free) {
+  if (free === 0) return 'full';
+  return bus.status==='running' ? 'run' : 'stop';
+}
+function genCode(name) {
+  const pfx = name.split(/\s+/).map(w=>w[0]).join('').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4).padEnd(4,'X');
+  return pfx + '-' + Math.floor(1000+Math.random()*9000);
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+
+// ══════════════════════════════════════════
+// LOGIN / SESSION
+// ══════════════════════════════════════════
+function loginSuper() {
+  S.saveSession({role:'super'});
+  show('pg-xdash');
+  renderSuperTab('pending');
+  startLive();
+}
+
+function loginAs(role) {
+  if (role === 'student') {
+    const code = (document.getElementById('l-code').value||'').toUpperCase().trim();
+    const mob  = (document.getElementById('l-mob').value||'').trim();
+    if (!code) { toast('Enter your college code', true); return; }
+    const cols = S.colleges();
+    const col  = cols.find(c => c.code === code);
+    if (!col)  { toast('Invalid college code', true); return; }
+    const studs = S.students();
+    const existing = studs.find(s => s.collegeId===col.id && s.mobile===mob);
+    if (existing) {
+      S.saveSession({role:'student', studentId: existing.id});
+      loadStudentDash(existing);
+      show('pg-sdash'); startLive();
+    } else {
+      // redirect to register
+      document.getElementById('sr-code').value = code;
+      show('pg-sreg');
+    }
+    return;
+  }
+  if (role === 'admin') {
+    const uid = (document.getElementById('l-aid').value||'').trim();
+    const pw  = (document.getElementById('l-apw').value||'').trim();
+    if (!uid) { toast('Enter your email or mobile', true); return; }
+    const col = S.colleges().find(c => c.adminEmail===uid || c.adminMobile===uid);
+    if (!col) { toast('Admin account not found. Register first.', true); return; }
+    if (col.password && col.password !== pw) { toast('Wrong password', true); return; }
+    S.saveSession({role:'admin', collegeId: col.id});
+    loadAdminDash(col);
+    show('pg-adash'); startLive();
+  }
+}
+
+function doLogout() {
+  S.saveSession(null); stopLive(); show('pg-login');
+}
+
+// ══════════════════════════════════════════
+// ADMIN REGISTER
+// ══════════════════════════════════════════
+function submitAdminReg() {
+  const cn = document.getElementById('ar-cn').value.trim();
+  const nm = document.getElementById('ar-nm').value.trim();
+  const em = document.getElementById('ar-em').value.trim();
+  const mb = document.getElementById('ar-mb').value.trim();
+  const si = document.getElementById('ar-si').value.trim();
+  const pw = document.getElementById('ar-pw').value.trim();
+  if (!cn||!nm||!em||!mb) { toast('Please fill all required fields', true); return; }
+  const ref = 'BT-ADM-' + Math.floor(10000+Math.random()*90000);
+  const pend = S.pending();
+  pend.push({id:ref, college:cn, name:nm, email:em, mobile:mb, staffId:si, password:pw, submittedAt:new Date().toISOString()});
+  S.savePending(pend);
+  document.getElementById('pend-refid').textContent = ref;
+  show('pg-apend');
+  toast('Application submitted successfully!');
+}
+
+// ══════════════════════════════════════════
+// STUDENT REGISTER
+// ══════════════════════════════════════════
+function verifyCode() {
+  const code = (document.getElementById('sr-code').value||'').toUpperCase().trim();
+  const col  = S.colleges().find(c => c.code === code);
+  if (!col) { toast('Invalid college code. Check with your admin.', true); return; }
+  // populate routes from buses
+  const buses = S.buses().filter(b => b.collegeId === col.id);
+  const sel   = document.getElementById('sf-route');
+  sel.innerHTML = '<option value="">— Select your pickup route —</option>';
+  buses.forEach(b => {
+    const o = document.createElement('option');
+    o.value = b.route; o.textContent = b.route;
+    sel.appendChild(o);
+  });
+  document.getElementById('sreg-college-name').textContent = col.name;
+  document.getElementById('sreg-badge').textContent = col.name;
+  document.getElementById('sreg-badge').dataset.code = code;
+  show('pg-sregfill');
+}
+
+function registerStudent() {
+  const code   = document.getElementById('sreg-badge').dataset.code;
+  const col    = S.colleges().find(c => c.code === code);
+  if (!col) { toast('Session error. Try again.', true); return; }
+  const name   = document.getElementById('sf-name').value.trim();
+  const roll   = document.getElementById('sf-roll').value.trim();
+  const dept   = document.getElementById('sf-dept').value;
+  const mob    = document.getElementById('sf-mob').value.trim();
+  const route  = document.getElementById('sf-route').value;
+  if (!name||!roll||!mob) { toast('Please fill all fields', true); return; }
+  const stud = {
+    id:'STU'+Date.now(), name, roll, dept, mobile:mob, route,
+    collegeId:col.id, collegeCode:code, collegeName:col.name,
+    joinedAt:new Date().toISOString()
+  };
+  const studs = S.students(); studs.push(stud); S.saveStudents(studs);
+  S.saveSession({role:'student', studentId:stud.id});
+  loadStudentDash(stud);
+  show('pg-sdash'); startLive();
+  toast('Welcome to BusTrack, '+name+'! 🎉');
+}
+
+// ══════════════════════════════════════════
+// STUDENT DASHBOARD
+// ══════════════════════════════════════════
+function loadStudentDash(stud) {
+  document.getElementById('sd-badge').textContent    = stud.collegeName;
+  document.getElementById('sdp-name').value          = stud.name;
+  document.getElementById('sdp-roll').value          = stud.roll;
+  document.getElementById('sdp-dept').value          = stud.dept;
+  document.getElementById('sdp-mob').value           = stud.mobile;
+  document.getElementById('sdp-college').value       = stud.collegeName;
+  document.getElementById('sdp-route').value         = stud.route || 'Not set';
+  renderStudentTab('map');
+}
+
+function renderStudentTab(tab) {
+  if (tab==='map')     { renderStudentBusCards(); }
+  if (tab==='all')     { renderStudentBusTable(); }
+  if (tab==='route')   { renderStudentRoute(); }
+}
+
+function getStudentBuses() {
+  const sess  = S.session();
+  const stud  = S.students().find(s => s.id === sess?.studentId);
+  if (!stud) return [];
+  return S.buses().filter(b => b.collegeId === stud.collegeId);
+}
+
+function renderStudentBusCards() {
+  const buses = getStudentBuses();
+  const wrap  = document.getElementById('sd-bus-cards');
+  wrap.innerHTML = '';
+  if (!buses.length) {
+    wrap.innerHTML = '<div class="empty-state"><span class="ei">🚌</span><p>No buses added yet.<br/>Ask your college admin to add buses.</p></div>';
+    return;
+  }
+  buses.forEach(b => {
+    const ld  = live[b.id] || {free:b.seats,eta:15};
+    const pct = Math.round((1-ld.free/b.seats)*100);
+    wrap.insertAdjacentHTML('beforeend', `
+      <div class="bus-card ${busClass(b,ld.free)}">
+        <div class="top-stripe"></div>
+        <div class="bus-num">${b.busNum}</div>
+        <div class="bus-rt">${b.route} · ETA <strong style="color:var(--text)">${ld.eta} min</strong></div>
+        <div class="stats-row">
+          <div class="stat-pill">
+            <div class="sp-l">Seats Free</div>
+            <div class="sp-v" style="color:${freeColor(ld.free,b.seats)}">${ld.free}</div>
+          </div>
+          <div class="stat-pill">
+            <div class="sp-l">Total</div>
+            <div class="sp-v">${b.seats}</div>
+          </div>
+          <div class="stat-pill">
+            <div class="sp-l">ETA</div>
+            <div class="sp-v">${ld.eta}m</div>
+          </div>
+        </div>
+        <div class="occ-bar"><div class="occ-fill ${pct>80?(pct>=100?'full':'warn'):'ok'}" style="width:${pct}%"></div></div>
+        ${statusBadge(b,ld.free)}
+      </div>`);
+  });
+}
+
+function renderStudentBusTable() {
+  const buses = getStudentBuses();
+  const tbody = document.getElementById('sd-bus-table');
+  tbody.innerHTML = '';
+  if (!buses.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">No buses added yet</td></tr>';
+    return;
+  }
+  buses.forEach(b => {
+    const ld = live[b.id]||{free:b.seats,eta:15};
+    tbody.insertAdjacentHTML('beforeend',`
+      <tr>
+        <td><strong>${b.busNum}</strong></td>
+        <td>${b.route}</td>
+        <td style="color:${freeColor(ld.free,b.seats)};font-weight:600">${ld.free} / ${b.seats}</td>
+        <td>${ld.eta} min</td>
+        <td>${statusBadge(b,ld.free)}</td>
+      </tr>`);
+  });
+}
+
+function renderStudentRoute() {
+  const sess  = S.session();
+  const stud  = S.students().find(s => s.id === sess?.studentId);
+  const buses = getStudentBuses();
+  const myBus = buses.find(b => b.route === stud?.route) || buses[0];
+  const wrap  = document.getElementById('sd-route-view');
+  if (!myBus) {
+    wrap.innerHTML = '<div class="empty-state"><span class="ei">📍</span><p>No route assigned yet.</p></div>';
+    return;
+  }
+  const ld    = live[myBus.id]||{free:myBus.seats,eta:15};
+  const stops = myBus.stops||[];
+  const curIdx = Math.min(1, stops.length-1);
+  wrap.innerHTML = `
+    <div class="form-card" style="max-width:420px">
+      <h2 style="font-size:.95rem;margin-bottom:.25rem">${myBus.busNum}</h2>
+      <p class="sub" style="margin-bottom:1rem">Route: <strong style="color:var(--text)">${myBus.route}</strong> · Driver: ${myBus.driver||'—'}</p>
+      <ul class="route-line">
+        ${stops.map((s,i)=>`
+          <li>
+            <div class="stop-dot ${i<curIdx?'done':i===curIdx?'now':'next'}"></div>
+            <span>${s}</span>
+            <span style="margin-left:auto;font-size:.72rem;color:${i===curIdx?'var(--amber)':'var(--muted)'}">${i<curIdx?'✓ Done':i===curIdx?'● Now':''}</span>
+          </li>`).join('') || '<li><div class="stop-dot next"></div><span style="color:var(--muted)">No stops configured</span></li>'}
+      </ul>
+      <div style="margin-top:.9rem;background:var(--bg3);border-radius:var(--rad);padding:.65rem .9rem;font-size:.82rem;display:flex;align-items:center;justify-content:space-between">
+        <span><span style="color:${freeColor(ld.free,myBus.seats)}">●</span> ${ld.free} seats free</span>
+        <span>Arriving in <strong>${ld.eta} min</strong></span>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+// ADMIN DASHBOARD
+// ══════════════════════════════════════════
+function loadAdminDash(col) {
+  document.getElementById('ad-code-display').textContent = col.code;
+  document.getElementById('adp-college').value = col.name;
+  document.getElementById('adp-name').value    = col.adminName||'';
+  document.getElementById('adp-email').value   = col.adminEmail||'';
+  document.getElementById('adp-mob').value     = col.adminMobile||'';
+  document.getElementById('adp-code').value    = col.code;
+  renderAdminOverview();
+}
+
+function getAdminCol() {
+  const sess = S.session();
+  return S.colleges().find(c => c.id === sess?.collegeId);
+}
+function getAdminBuses() {
+  const col = getAdminCol();
+  return col ? S.buses().filter(b => b.collegeId===col.id) : [];
+}
+function getAdminStudents() {
+  const col = getAdminCol();
+  return col ? S.students().filter(s => s.collegeId===col.id) : [];
+}
+
+function renderAdminTab(tab) {
+  if (tab==='overview') renderAdminOverview();
+  if (tab==='buses')    renderAdminBusCards();
+  if (tab==='students') renderAdminStudents();
+  if (tab==='code') {
+    const col = getAdminCol();
+    if (col) document.getElementById('ad-code-display').textContent = col.code;
+  }
+}
+
+function renderAdminOverview() {
+  const buses  = getAdminBuses();
+  const studs  = getAdminStudents();
+  const col    = getAdminCol();
+  const active = buses.filter(b => b.status==='running').length;
+  document.getElementById('ad-metrics').innerHTML = `
+    <div class="metric c-blue"><div class="m-label">Total Buses</div><div class="m-val">${buses.length}</div><div class="m-hint">All routes combined</div></div>
+    <div class="metric c-green"><div class="m-label">Running Now</div><div class="m-val" style="color:var(--green)">${active}</div><div class="m-hint">Active on road</div></div>
+    <div class="metric c-amber"><div class="m-label">Students</div><div class="m-val">${studs.length}</div><div class="m-hint">Registered</div></div>
+    <div class="metric c-purple"><div class="m-label">College Code</div><div class="m-val" style="font-size:1rem;letter-spacing:.06em">${col?.code||'—'}</div><div class="m-hint">Share with students</div></div>`;
+  const tbody = document.getElementById('ad-bus-table');
+  tbody.innerHTML = '';
+  if (!buses.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">No buses added yet — go to <strong>My Buses</strong> to add one.</td></tr>';
+    return;
+  }
+  buses.forEach(b => {
+    const ld = live[b.id]||{free:b.seats,eta:15};
+    tbody.insertAdjacentHTML('beforeend',`
+      <tr>
+        <td><strong>${b.busNum}</strong></td>
+        <td>${b.route}</td>
+        <td>${statusBadge(b,ld.free)}</td>
+        <td style="color:${freeColor(ld.free,b.seats)};font-weight:600">${ld.free}</td>
+        <td><code style="color:${b.arduinoId?'var(--cyan)':'var(--dim)'}">${b.arduinoId||'—'}</code></td>
+        <td class="last-ping" style="color:var(--muted);font-size:.76rem">${Math.floor(5+Math.random()*55)}s ago</td>
+      </tr>`);
+  });
+}
+
+function renderAdminBusCards() {
+  const buses = getAdminBuses();
+  const wrap  = document.getElementById('ad-bus-cards');
+  const empty = document.getElementById('ad-buses-empty');
+  wrap.innerHTML = '';
+  if (!buses.length) { empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  buses.forEach(b => {
+    const ld  = live[b.id]||{free:b.seats,eta:15};
+    const pct = Math.round((1-ld.free/b.seats)*100);
+    wrap.insertAdjacentHTML('beforeend',`
+      <div class="bus-card ${busClass(b,ld.free)}">
+        <div class="top-stripe"></div>
+        <div class="bus-num">${b.busNum}</div>
+        <div class="bus-rt">${b.route}</div>
+        <div class="stats-row">
+          <div class="stat-pill">
+            <div class="sp-l">Seats Free</div>
+            <div class="sp-v" style="color:${freeColor(ld.free,b.seats)}">${ld.free} / ${b.seats}</div>
+          </div>
+          <div class="stat-pill">
+            <div class="sp-l">Driver</div>
+            <div class="sp-v" style="font-size:.78rem;color:var(--muted)">${b.driver||'—'}</div>
+          </div>
+          <div class="stat-pill">
+            <div class="sp-l">GPS</div>
+            <div class="sp-v" style="font-size:.75rem;color:${b.gpsId?'var(--green)':'var(--dim)'}">${b.gpsId||'Not set'}</div>
+          </div>
+        </div>
+        <div class="arduino-pill ${b.arduinoId?'linked':''}">
+          <span class="ap-label">Arduino</span>
+          <span class="ap-val">${b.arduinoId||'Not linked'}</span>
+          ${b.arduinoId?'<span class="live-chip">LIVE</span>':''}
+        </div>
+        <div class="occ-bar"><div class="occ-fill ${pct>80?(pct>=100?'full':'warn'):'ok'}" style="width:${pct}%"></div></div>
+        ${b.stops?.length ? `<div class="bus-stops-txt">Stops: ${b.stops.join(' → ')}</div>` : ''}
+        <div class="card-actions">
+          <button class="btn btn-outline btn-xs" onclick="toggleBusStatus('${b.id}')">Toggle Status</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteBus('${b.id}')">Delete</button>
+        </div>
+      </div>`);
+  });
+}
+
+function renderAdminStudents() {
+  const studs = getAdminStudents();
+  const tbody = document.getElementById('ad-stud-table');
+  const empty = document.getElementById('ad-stud-empty');
+  tbody.innerHTML = '';
+  if (!studs.length) { empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  studs.forEach(s => {
+    tbody.insertAdjacentHTML('beforeend',`
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.roll}</td>
+        <td>${s.dept}</td>
+        <td>${s.route||'—'}</td>
+        <td>${fmtDate(s.joinedAt)}</td>
+        <td><button class="btn btn-danger btn-xs" onclick="removeStudent('${s.id}')">Remove</button></td>
+      </tr>`);
+  });
+}
+
+function toggleBusStatus(bid) {
+  const buses = S.buses();
+  const b = buses.find(x => x.id===bid);
+  if (!b) return;
+  b.status = b.status==='running' ? 'stopped' : 'running';
+  S.saveBuses(buses);
+  renderAdminBusCards();
+  toast('Bus status → ' + b.status);
+}
+
+function deleteBus(bid) {
+  if (!confirm('Delete this bus permanently?')) return;
+  S.saveBuses(S.buses().filter(b => b.id!==bid));
+  delete live[bid];
+  renderAdminBusCards();
+  toast('Bus deleted');
+}
+
+function removeStudent(sid) {
+  S.saveStudents(S.students().filter(s => s.id!==sid));
+  renderAdminStudents();
+  toast('Student removed');
+}
+
+function copyCode() {
+  const col = getAdminCol();
+  if (!col) return;
+  navigator.clipboard.writeText(col.code)
+    .then(() => toast('Code copied! Share it with students.'))
+    .catch(() => toast('Your code: ' + col.code));
+}
+
+// ══════════════════════════════════════════
+// ADD BUS MODAL
+// ══════════════════════════════════════════
+function openBusModal() {
+  ['mb-num','mb-drv','mb-dmob','mb-gps','mb-arduino','mb-route'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('mb-seats').value = '40';
+  document.getElementById('stops-wrap').innerHTML = '';
+  addStop(); addStop(); addStop();
+  openModal('modal-bus');
+}
+
+function addStop() {
+  const wrap = document.getElementById('stops-wrap');
+  const row  = document.createElement('div');
+  row.className = 'stop-row';
+  row.innerHTML = `<input placeholder="Stop name e.g. Tambaram Bus Stand"/>
+    <button class="rm" onclick="this.parentElement.remove()">✕</button>`;
+  wrap.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function saveBus() {
+  const num   = (document.getElementById('mb-num').value||'').toUpperCase().trim();
+  const seats = parseInt(document.getElementById('mb-seats').value)||40;
+  const drv   = document.getElementById('mb-drv').value.trim();
+  const dmob  = document.getElementById('mb-dmob').value.trim();
+  const gps   = document.getElementById('mb-gps').value.trim();
+  const arduino = (document.getElementById('mb-arduino').value||'').toUpperCase().trim();
+  const route = document.getElementById('mb-route').value.trim();
+  const stops = Array.from(document.querySelectorAll('#stops-wrap input')).map(i=>i.value.trim()).filter(Boolean);
+  if (!num)   { toast('Enter bus registration number', true); return; }
+  if (!route) { toast('Enter the route name', true); return; }
+  const col  = getAdminCol();
+  if (!col)  { toast('Session error', true); return; }
+  const bus  = {
+    id:'BUS'+Date.now(), busNum:num, seats, driver:drv, driverMobile:dmob,
+    gpsId:gps, arduinoId:arduino, route, stops, collegeId:col.id, status:'running',
+    createdAt:new Date().toISOString()
+  };
+  const buses = S.buses(); buses.push(bus); S.saveBuses(buses);
+  live[bus.id] = { free: seats, eta: Math.floor(5+Math.random()*25) };
+  closeModal('modal-bus');
+  renderAdminBusCards();
+  // Also refresh overview table if visible
+  const ov = document.getElementById('atab-overview');
+  if (ov.classList.contains('active')) renderAdminOverview();
+  toast('Bus ' + num + ' added successfully!');
+}
+
+// ══════════════════════════════════════════
+// SUPER ADMIN
+// ══════════════════════════════════════════
+function renderSuperTab(tab) {
+  if (tab==='pending')  renderXPending();
+  if (tab==='colleges') renderXColleges();
+  if (tab==='allbuses') renderXAllBuses();
+  if (tab==='overview') renderXOverview();
+}
+
+function renderXPending() {
+  const pend  = S.pending();
+  const wrap  = document.getElementById('xd-pend-list');
+  const empty = document.getElementById('xd-pend-empty');
+  wrap.innerHTML = '';
+  if (!pend.length) { empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  pend.forEach(p => {
+    const initials = p.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const div = document.createElement('div');
+    div.className='pend-card'; div.id='pc-'+p.id;
+    div.innerHTML=`
+      <div class="pend-avatar">${initials}</div>
+      <div class="pend-info">
+        <strong>${p.college}</strong>
+        <span>${p.name} · ${p.email} · Staff ID: ${p.staffId||'—'}</span>
+      </div>
+      <div class="pend-actions">
+        <button class="btn btn-success btn-sm" onclick="approveAdmin('${p.id}')">Approve</button>
+        <button class="btn btn-danger btn-sm"   onclick="rejectAdmin('${p.id}')">Reject</button>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function approveAdmin(pid) {
+  const pend = S.pending();
+  const p    = pend.find(x => x.id===pid);
+  if (!p) return;
+  const code = genCode(p.college);
+  const cols = S.colleges();
+  cols.push({
+    id:'COL'+Date.now(), name:p.college,
+    adminName:p.name, adminEmail:p.email, adminMobile:p.mobile,
+    password:p.password||'', code, status:'active',
+    createdAt:new Date().toISOString()
+  });
+  S.saveColleges(cols);
+  S.savePending(pend.filter(x => x.id!==pid));
+  const el = document.getElementById('pc-'+pid);
+  if (el) { el.style.opacity='.3'; setTimeout(()=>el.remove(),400); }
+  if (!S.pending().length) document.getElementById('xd-pend-empty').style.display='block';
+  toast(p.college + ' approved! Code: ' + code);
+}
+
+function rejectAdmin(pid) {
+  S.savePending(S.pending().filter(x => x.id!==pid));
+  const el = document.getElementById('pc-'+pid);
+  if (el) { el.style.opacity='.3'; setTimeout(()=>el.remove(),400); }
+  if (!S.pending().length) document.getElementById('xd-pend-empty').style.display='block';
+  toast('Application rejected');
+}
+
+function renderXColleges() {
+  const cols  = S.colleges();
+  const buses = S.buses();
+  const studs = S.students();
+  const tbody = document.getElementById('xd-col-table');
+  const empty = document.getElementById('xd-col-empty');
+  tbody.innerHTML = '';
+  if (!cols.length) { empty.style.display='block'; return; }
+  empty.style.display='none';
+  cols.forEach(c => {
+    const bc = buses.filter(b=>b.collegeId===c.id).length;
+    const sc = studs.filter(s=>s.collegeId===c.id).length;
+    tbody.insertAdjacentHTML('beforeend',`
+      <tr>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.adminName||'—'}</td>
+        <td><code>${c.code}</code></td>
+        <td>${bc}</td>
+        <td>${sc}</td>
+        <td><span class="badge ${c.status==='active'?'b-green':'b-red'}">${c.status}</span></td>
+        <td><button class="btn btn-danger btn-xs" onclick="removeCollege('${c.id}')">Remove</button></td>
+      </tr>`);
+  });
+}
+
+function removeCollege(cid) {
+  if (!confirm('Remove college and all its buses/student data?')) return;
+  S.saveColleges(S.colleges().filter(c=>c.id!==cid));
+  S.saveBuses(S.buses().filter(b=>b.collegeId!==cid));
+  S.saveStudents(S.students().filter(s=>s.collegeId!==cid));
+  renderXColleges(); toast('College removed');
+}
+
+function renderXAllBuses() {
+  const buses = S.buses();
+  const cols  = S.colleges();
+  const tbody = document.getElementById('xd-bus-table');
+  tbody.innerHTML = '';
+  if (!buses.length) {
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No buses on platform yet</td></tr>';
+    return;
+  }
+  buses.forEach(b => {
+    const col = cols.find(c=>c.id===b.collegeId);
+    const ld  = live[b.id]||{free:b.seats,eta:15};
+    tbody.insertAdjacentHTML('beforeend',`
+      <tr>
+        <td><strong>${b.busNum}</strong></td>
+        <td>${col?.name||'—'}</td>
+        <td>${b.route}</td>
+        <td>${b.seats}</td>
+        <td style="color:${freeColor(ld.free,b.seats)};font-weight:600">${ld.free}</td>
+        <td><code style="color:${b.arduinoId?'var(--cyan)':'var(--dim)'}">${b.arduinoId||'—'}</code></td>
+        <td>${statusBadge(b,ld.free)}</td>
+      </tr>`);
+  });
+}
+
+function renderXOverview() {
+  const cols  = S.colleges();
+  const buses = S.buses();
+  const studs = S.students();
+  const pend  = S.pending();
+  document.getElementById('xd-metrics').innerHTML = `
+    <div class="metric c-blue"><div class="m-label">Colleges</div><div class="m-val">${cols.length}</div><div class="m-hint">Active on platform</div></div>
+    <div class="metric c-green"><div class="m-label">Total Buses</div><div class="m-val">${buses.length}</div><div class="m-hint">All colleges</div></div>
+    <div class="metric c-amber"><div class="m-label">Students</div><div class="m-val">${studs.length}</div><div class="m-hint">Registered</div></div>
+    <div class="metric c-purple"><div class="m-label">Pending</div><div class="m-val" style="color:var(--amber)">${pend.length}</div><div class="m-hint">Awaiting approval</div></div>`;
+}
+
+function openCollegeModal() { openModal('modal-college'); }
+
+function saveCollege() {
+  const cn = document.getElementById('mc-cn').value.trim();
+  const nm = document.getElementById('mc-nm').value.trim();
+  const em = document.getElementById('mc-em').value.trim();
+  const mb = document.getElementById('mc-mb').value.trim();
+  const pw = document.getElementById('mc-pw').value.trim();
+  if (!cn||!nm||!em) { toast('Fill college name, admin name and email', true); return; }
+  const code = genCode(cn);
+  const cols = S.colleges();
+  cols.push({
+    id:'COL'+Date.now(), name:cn,
+    adminName:nm, adminEmail:em, adminMobile:mb,
+    password:pw, code, status:'active',
+    createdAt:new Date().toISOString()
+  });
+  S.saveColleges(cols);
+  closeModal('modal-college');
+  ['mc-cn','mc-nm','mc-em','mc-mb','mc-pw'].forEach(id => document.getElementById(id).value='');
+  renderXColleges();
+  toast(cn + ' added! Login code: ' + code);
+}
+
+// ══════════════════════════════════════════
+// AI CHAT
+// ══════════════════════════════════════════
+let chatOpen = false, chatHistory = [];
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-panel').classList.toggle('open', chatOpen);
+  if (chatOpen && !document.getElementById('chat-msgs').children.length) {
+    addMsg('ai', "Hi! I'm BusTrack AI 👋 Ask me about seat availability, ETAs, routes, or how to use the app!");
+  }
+}
+
+function addMsg(role, text) {
+  const wrap = document.getElementById('chat-msgs');
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role==='user' ? 'user' : 'ai');
+  d.textContent = text;
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  addMsg('user', msg);
+  chatHistory.push({role:'user', content:msg});
+
+  const buses = S.buses();
+  const busCtx = buses.length
+    ? buses.map(b => {
+        const ld = live[b.id]||{free:b.seats,eta:15};
+        return `${b.busNum} (${b.route}): ${ld.free}/${b.seats} seats free, ETA ~${ld.eta} min, status: ${b.status}`;
+      }).join('\n')
+    : 'No buses registered on this platform yet.';
+
+  const typing = document.createElement('div');
+  typing.className='msg ai'; typing.id='typing-msg'; typing.textContent='...';
+  document.getElementById('chat-msgs').appendChild(typing);
+  document.getElementById('chat-msgs').scrollTop = 9999;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:500,
+        system:`You are BusTrack AI, a helpful assistant for a college bus tracking app. Be friendly, concise, and helpful. You have access to live bus data:\n${busCtx}`,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sorry, could not respond.';
+    chatHistory.push({role:'assistant', content:reply});
+    document.getElementById('typing-msg')?.remove();
+    addMsg('ai', reply);
+  } catch(e) {
+    document.getElementById('typing-msg')?.remove();
+    addMsg('ai', '⚠️ AI unavailable right now. Please try again.');
+  }
+}
+
+// ══════════════════════════════════════════
+// BOOT — restore session on load
+// ══════════════════════════════════════════
+(function boot() {
+  const sess = S.session();
+  if (!sess) { show('pg-login'); return; }
+
+  if (sess.role === 'super') {
+    show('pg-xdash');
+    renderSuperTab('pending');
+    startLive();
+    return;
+  }
+  if (sess.role === 'admin') {
+    const col = S.colleges().find(c => c.id === sess.collegeId);
+    if (col) { loadAdminDash(col); show('pg-adash'); startLive(); }
+    else     { S.saveSession(null); show('pg-login'); }
+    return;
+  }
+  if (sess.role === 'student') {
+    const stud = S.students().find(s => s.id === sess.studentId);
+    if (stud) { loadStudentDash(stud); show('pg-sdash'); startLive(); }
+    else      { S.saveSession(null); show('pg-login'); }
+  }
+})();
+</script>
+</body>
+</html>
