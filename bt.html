@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>BusTrack — Live College Bus Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════ -->
+<div class="page active" id="pg-login">
+  <div class="login-wrap">
+
+    <!-- LEFT BRAND PANEL -->
+    <div class="login-brand">
+      <div class="brand-grid"></div>
+      <div class="brand-orb"></div>
+      <div class="bt-brand-glow" id="bt-brand-glow"></div>
+      <div class="brand-logo">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 16 16"><path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/></svg>
+          </div>
+          BusTrack <span>Platform</span>
+        </div>
+      </div>
+      <div class="brand-tagline">
+        <h1>Real-time bus tracking for every college</h1>
+        <p>Live GPS · FSR seat counting · Route tracking — one open platform, free for students across India.</p>
+        <div class="brand-stats">
+          <div class="bstat-item"><div class="bsi-val">GPS</div><div class="bsi-lbl">Live tracking</div></div>
+          <div class="bstat-item"><div class="bsi-val">FSR</div><div class="bsi-lbl">Seat sensors</div></div>
+          <div class="bstat-item"><div class="bsi-val">Open</div><div class="bsi-lbl">Free platform</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM PANEL -->
+    <div class="login-form-side">
+      <div class="login-form-inner">
+        <p class="login-eyebrow">Sign in</p>
+        <h2 class="login-heading">Welcome back</h2>
+
+        <div class="role-tabs">
+          <button class="role-tab active" id="rtab-student" onclick="switchRole('student')">Student</button>
+          <button class="role-tab" id="rtab-admin" onclick="switchRole('admin')">College Admin</button>
+        </div>
+
+        <!-- Student Form -->
+        <div id="lform-student">
+          <div class="fg">
+            <label>College Code</label>
+            <input id="l-code" placeholder="e.g. SVCE-4821" oninput="this.value=this.value.toUpperCase();btBar('bar-lcode',this.value)"/>
+            <div class="bt-inp-bar" id="bar-lcode"></div>
+          </div>
+          <div class="fg">
+            <label>Mobile Number</label>
+            <input id="l-mob" type="tel" placeholder="+91 98765 43210" oninput="btBar('bar-lmob',this.value)"/>
+            <div class="bt-inp-bar" id="bar-lmob"></div>
+          </div>
+          <button class="form-btn" onclick="loginAs('student')">Continue as Student →</button>
+          <div class="form-link">New student? <a onclick="show('pg-sreg')">Register with college code</a></div>
+        </div>
+
+        <!-- Admin Form -->
+        <div id="lform-admin" class="hidden">
+          <div class="fg">
+            <label>Email or Mobile</label>
+            <input id="l-aid" placeholder="admin@college.edu.in" oninput="btBar('bar-laid',this.value)"/>
+            <div class="bt-inp-bar" id="bar-laid"></div>
+          </div>
+          <div class="fg">
+            <label>Password</label>
+            <input id="l-apw" type="password" placeholder="••••••••" oninput="btBar('bar-lapw',this.value)"/>
+            <div class="bt-inp-bar" id="bar-lapw"></div>
+          </div>
+          <button class="form-btn" onclick="loginAs('admin')">Continue as Admin →</button>
+          <div class="form-link">New college? <a onclick="show('pg-areg')">Register your college</a></div>
+        </div>
+
+        <div class="login-super-row">
+          <a onclick="loginSuper()" class="super-link">⚡ Super admin access</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ADMIN REGISTER
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-areg">
+  <nav>
+    <div class="logo">BusTrack</div>
+    <button class="btn btn-ghost btn-sm" onclick="show('pg-login')">← Back</button>
+  </nav>
+  <div class="center">
+    <div class="form-card">
+      <h2>Register College Admin</h2>
+      <p class="sub">Submit your details for super admin review. You'll receive your unique college code once approved.</p>
+      <div class="fg"><label>College Name</label><input id="ar-cn" placeholder="e.g. Sri Venkateswara College of Engg."/></div>
+      <div class="fg"><label>Your Full Name</label><input id="ar-nm" placeholder="Transport coordinator name"/></div>
+      <div class="fg"><label>Official Email</label><input id="ar-em" type="email" placeholder="you@college.edu.in"/></div>
+      <div class="fg"><label>Mobile Number</label><input id="ar-mb" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="fg"><label>Staff / Employee ID</label><input id="ar-si" placeholder="As per college records"/></div>
+      <div class="fg"><label>Set Password</label><input id="ar-pw" type="password" placeholder="You'll use this to login"/></div>
+      <div class="fg">
+        <label>ID Card</label>
+        <div class="upload-zone" onclick="toast('✓ ID card attached')">📎 Click to upload college ID card (JPG / PDF)</div>
+      </div>
+      <button class="form-btn" onclick="submitAdminReg()">Submit for Verification</button>
+      <div class="form-link">Already approved? <a onclick="show('pg-login')">Login here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ADMIN PENDING
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-apend">
+  <nav><div class="logo">BusTrack</div></nav>
+  <div class="center pending-center">
+    <div class="pending-icon">⏳</div>
+    <h2 class="pending-title">Awaiting Super Admin Approval</h2>
+    <p class="pending-desc">Your details have been submitted. The BusTrack super admin will review and approve your account. You'll receive an SMS and email once approved — usually within 24 hours.</p>
+    <div class="code-box" id="pend-code-box">
+      <div class="code-val" id="pend-refid">BT-ADM-00000</div>
+      <span class="badge b-blue">Reference ID</span>
+    </div>
+    <button class="btn btn-outline" onclick="show('pg-login')">← Back to Login</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STUDENT CODE ENTRY
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-sreg">
+  <nav>
+    <div class="logo">BusTrack</div>
+    <button class="btn btn-ghost btn-sm" onclick="show('pg-login')">← Back</button>
+  </nav>
+  <div class="center code-entry-center">
+    <div class="code-entry-icon">🎓</div>
+    <h2 class="code-entry-title">Enter Your College Code</h2>
+    <p class="code-entry-desc">Get this from your college transport admin or your college notice board.</p>
+    <input id="sr-code" class="code-input" placeholder="XXXX-0000" oninput="this.value=this.value.toUpperCase()"/>
+    <button class="btn btn-primary btn-lg" onclick="verifyCode()">Continue →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STUDENT REGISTER FORM
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-sregfill">
+  <nav>
+    <div class="logo">BusTrack</div>
+    <span class="badge b-blue" id="sreg-badge">College</span>
+  </nav>
+  <div class="center">
+    <div class="form-card">
+      <h2>Create Your Account</h2>
+      <p class="sub">One-time setup. You'll stay logged in automatically after this.</p>
+      <div class="info-row">
+        <span>✓</span> Linked to <strong id="sreg-college-name">College</strong>
+      </div>
+      <div class="fg"><label>Full Name</label><input id="sf-name" placeholder="As per your college ID"/></div>
+      <div class="fg"><label>Roll Number</label><input id="sf-roll" placeholder="e.g. 22CS101"/></div>
+      <div class="fg">
+        <label>Department</label>
+        <select id="sf-dept">
+          <option>Computer Science &amp; Engineering</option>
+          <option>Electronics &amp; Communication</option>
+          <option>Mechanical Engineering</option>
+          <option>Civil Engineering</option>
+          <option>Information Technology</option>
+          <option>Electrical &amp; Electronics</option>
+          <option>Artificial Intelligence &amp; Data Science</option>
+        </select>
+      </div>
+      <div class="fg"><label>Mobile Number</label><input id="sf-mob" type="tel" placeholder="+91 XXXXX XXXXX"/></div>
+      <div class="fg">
+        <label>Your Bus Route</label>
+        <select id="sf-route"><option value="">— Select your pickup route —</option></select>
+      </div>
+      <button class="form-btn" onclick="registerStudent()">Register &amp; Open App</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STUDENT DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-sdash">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/>
+        </svg>
+      </div>
+      BusTrack
+    </div>
+    <div class="nav-right">
+      <span class="badge b-blue" id="sd-badge">College</span>
+      <div class="nav-divider"></div>
+      <span class="live-time" id="sd-clock"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">Track</div>
+      <div class="sb-item active" onclick="sTab('map',this)"><span class="sb-icon">🗺</span><span class="sb-label">Live Map</span></div>
+      <div class="sb-item" onclick="sTab('all',this)"><span class="sb-icon">🚌</span><span class="sb-label">All Buses</span></div>
+      <div class="sb-item" onclick="sTab('route',this)"><span class="sb-icon">📍</span><span class="sb-label">My Route</span></div>
+      <div class="sb-section">Account</div>
+      <div class="sb-item" onclick="sTab('profile',this)"><span class="sb-icon">👤</span><span class="sb-label">Profile</span></div>
+    </div>
+    <div class="main">
+
+      <!-- MAP TAB -->
+      <div class="tab-pane active" id="stab-map">
+        <div class="page-hdr">
+          <h1>Live Bus Map</h1>
+          <div class="meta">
+            <span class="live-badge"></span>
+            <span class="live-time" id="sd-livetime"></span>
+          </div>
+        </div>
+        <div class="map-box">
+          <div class="map-grid"></div>
+          <div class="map-dot"></div>
+          <div class="map-lbl">GPS tracking active — buses moving live</div>
+          <div class="map-sub">Mapbox / Google Maps integration point</div>
+        </div>
+        <div class="bus-grid" id="sd-bus-cards"></div>
+      </div>
+
+      <!-- ALL BUSES TAB -->
+      <div class="tab-pane" id="stab-all">
+        <div class="page-hdr"><h1>All Buses</h1></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bus No.</th><th>Route</th><th>Seats Free</th><th>ETA</th><th>Status</th></tr></thead>
+            <tbody id="sd-bus-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MY ROUTE TAB -->
+      <div class="tab-pane" id="stab-route">
+        <div class="page-hdr"><h1>My Route</h1></div>
+        <div id="sd-route-view"></div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div class="tab-pane" id="stab-profile">
+        <div class="page-hdr"><h1>Profile</h1></div>
+        <div class="form-card profile-card">
+          <div class="fg"><label>Name</label><input id="sdp-name" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Roll Number</label><input id="sdp-roll" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Department</label><input id="sdp-dept" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Mobile</label><input id="sdp-mob" readonly class="readonly-field"/></div>
+          <div class="fg"><label>College</label><input id="sdp-college" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Bus Route</label><input id="sdp-route" readonly class="readonly-field"/></div>
+          <button class="btn btn-danger btn-full" onclick="doLogout()">Sign out</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-adash">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/>
+        </svg>
+      </div>
+      BusTrack
+    </div>
+    <div class="nav-right">
+      <span class="badge b-green"><span class="dot"></span>Verified Admin</span>
+      <div class="nav-divider"></div>
+      <span class="live-time" id="ad-clock"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">Overview</div>
+      <div class="sb-item active" onclick="aTab('overview',this)"><span class="sb-icon">📊</span><span class="sb-label">Dashboard</span></div>
+      <div class="sb-item" onclick="aTab('buses',this)"><span class="sb-icon">🚌</span><span class="sb-label">My Buses</span></div>
+      <div class="sb-item" onclick="aTab('students',this)"><span class="sb-icon">🎓</span><span class="sb-label">Students</span></div>
+      <div class="sb-section">Settings</div>
+      <div class="sb-item" onclick="aTab('code',this)"><span class="sb-icon">🔑</span><span class="sb-label">College Code</span></div>
+      <div class="sb-item" onclick="aTab('profile',this)"><span class="sb-icon">⚙️</span><span class="sb-label">Profile</span></div>
+    </div>
+    <div class="main">
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-pane active" id="atab-overview">
+        <div class="page-hdr">
+          <h1>Dashboard</h1>
+          <div class="meta">
+            <span class="live-badge"></span>
+            <span class="live-time" id="ad-livetime"></span>
+          </div>
+        </div>
+        <div class="metrics" id="ad-metrics"></div>
+        <div class="table-wrap">
+          <div class="table-hdr"><h3>Live Bus Status</h3></div>
+          <table>
+            <thead><tr><th>Bus No.</th><th>Route</th><th>Status</th><th>Seats Free</th><th>Arduino ID</th><th>Last Ping</th></tr></thead>
+            <tbody id="ad-bus-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MY BUSES TAB -->
+      <div class="tab-pane" id="atab-buses">
+        <div class="page-hdr">
+          <h1>My Buses</h1>
+          <button class="btn btn-primary btn-sm" onclick="openBusModal()">+ Add Bus</button>
+        </div>
+        <div class="bus-grid" id="ad-bus-cards"></div>
+        <div class="empty-state hidden" id="ad-buses-empty">
+          <span class="ei">🚌</span>
+          <p>No buses yet.<br/>Click <strong>+ Add Bus</strong> to add your first bus.</p>
+        </div>
+      </div>
+
+      <!-- STUDENTS TAB -->
+      <div class="tab-pane" id="atab-students">
+        <div class="page-hdr"><h1>Registered Students</h1></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Roll No.</th><th>Department</th><th>Route</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody id="ad-stud-table"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="ad-stud-empty">
+          <span class="ei">🎓</span>
+          <p>No students registered yet.<br/>Share your college code with students.</p>
+        </div>
+      </div>
+
+      <!-- COLLEGE CODE TAB -->
+      <div class="tab-pane" id="atab-code">
+        <div class="page-hdr"><h1>College Code</h1></div>
+        <div class="form-card">
+          <h2>Your Unique College Code</h2>
+          <p class="sub">Share this code with your students. They use it to register on BusTrack and link to your college.</p>
+          <div class="code-box">
+            <div class="code-val" id="ad-code-display">—</div>
+            <button class="btn btn-primary btn-sm" onclick="copyCode()">Copy</button>
+          </div>
+          <p class="code-note">This code is permanent and unique to your college. Only share with enrolled students — do not post publicly.</p>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div class="tab-pane" id="atab-profile">
+        <div class="page-hdr"><h1>Admin Profile</h1></div>
+        <div class="form-card profile-card">
+          <div class="fg"><label>College</label><input id="adp-college" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Name</label><input id="adp-name" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Email</label><input id="adp-email" readonly class="readonly-field"/></div>
+          <div class="fg"><label>Mobile</label><input id="adp-mob" readonly class="readonly-field"/></div>
+          <div class="fg"><label>College Code</label><input id="adp-code" readonly class="readonly-field mono-field"/></div>
+          <button class="btn btn-danger btn-full" onclick="doLogout()">Sign out</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: SUPER ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-xdash">
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M2 8h3M8 2v3M14 8h-3M8 14v-3"/><circle cx="8" cy="8" r="2"/>
+        </svg>
+      </div>
+      BusTrack
+    </div>
+    <div class="nav-right">
+      <span class="badge b-purple">⚡ Super Admin</span>
+      <div class="nav-divider"></div>
+      <span class="live-time" id="xd-clock"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">Platform</div>
+      <div class="sb-item active" onclick="xTab('pending',this)"><span class="sb-icon">⏳</span><span class="sb-label">Pending Approvals</span></div>
+      <div class="sb-item" onclick="xTab('colleges',this)"><span class="sb-icon">🏫</span><span class="sb-label">All Colleges</span></div>
+      <div class="sb-item" onclick="xTab('allbuses',this)"><span class="sb-icon">🚌</span><span class="sb-label">All Buses</span></div>
+      <div class="sb-item" onclick="xTab('overview',this)"><span class="sb-icon">📊</span><span class="sb-label">Overview</span></div>
+    </div>
+    <div class="main">
+
+      <!-- PENDING APPROVALS TAB -->
+      <div class="tab-pane active" id="xtab-pending">
+        <div class="page-hdr"><h1>Pending Admin Approvals</h1></div>
+        <div id="xd-pend-list"></div>
+        <div class="empty-state hidden" id="xd-pend-empty">
+          <span class="ei">✅</span><p>All clear! No pending approvals.</p>
+        </div>
+      </div>
+
+      <!-- ALL COLLEGES TAB -->
+      <div class="tab-pane" id="xtab-colleges">
+        <div class="page-hdr">
+          <h1>All Colleges</h1>
+          <button class="btn btn-primary btn-sm" onclick="openCollegeModal()">+ Add College Directly</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>College Name</th><th>Admin</th><th>Code</th><th>Buses</th><th>Students</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="xd-col-table"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="xd-col-empty">
+          <span class="ei">🏫</span><p>No colleges registered yet.</p>
+        </div>
+      </div>
+
+      <!-- ALL BUSES TAB -->
+      <div class="tab-pane" id="xtab-allbuses">
+        <div class="page-hdr"><h1>All Buses (Platform-wide)</h1></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bus No.</th><th>College</th><th>Route</th><th>Total Seats</th><th>Free Now</th><th>Arduino ID</th><th>Status</th></tr></thead>
+            <tbody id="xd-bus-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-pane" id="xtab-overview">
+        <div class="page-hdr"><h1>Platform Overview</h1></div>
+        <div class="metrics" id="xd-metrics"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: ADD BUS
+═══════════════════════════════════════════ -->
+<div class="overlay" id="modal-bus" onclick="closeIfBg(event,'modal-bus')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>🚌 Add New Bus</h3>
+      <button class="modal-close" onclick="closeModal('modal-bus')">✕</button>
+    </div>
+    <div class="modal-two-col">
+      <div class="fg"><label>Bus Registration No.</label><input id="mb-num" placeholder="e.g. TN-01-AB-1234" oninput="this.value=this.value.toUpperCase()"/></div>
+      <div class="fg"><label>Total Seats</label><input id="mb-seats" type="number" value="40" min="1" max="80"/></div>
+      <div class="fg"><label>Driver Name</label><input id="mb-drv" placeholder="Driver full name"/></div>
+      <div class="fg"><label>Driver Mobile</label><input id="mb-dmob" placeholder="+91 XXXXX XXXXX"/></div>
+    </div>
+    <div class="fg">
+      <label>GPS Device ID <span class="label-opt">optional</span></label>
+      <input id="mb-gps" placeholder="GPS tracker serial or IMEI number"/>
+    </div>
+    <div class="fg">
+      <label>Arduino Device No. <span class="label-opt">for FSR seat counting</span></label>
+      <input id="mb-arduino" placeholder="e.g. ARD-BUS-001" oninput="this.value=this.value.toUpperCase()"/>
+      <div class="hint">This links the physical Arduino Mega on this bus to BusTrack for live seat count updates via FSR sensors.</div>
+    </div>
+    <div class="fg"><label>Route Name</label><input id="mb-route" placeholder="e.g. Tambaram → College Gate"/></div>
+    <div class="fg">
+      <label>Stops <span class="label-opt">add in order</span></label>
+      <div id="stops-wrap"></div>
+      <button class="btn btn-outline btn-sm btn-full-top" onclick="addStop()">+ Add Stop</button>
+    </div>
+    <div class="modal-actions">
+      <button class="form-btn modal-save-btn" onclick="saveBus()">Save Bus</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-bus')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: ADD COLLEGE (super admin)
+═══════════════════════════════════════════ -->
+<div class="overlay" id="modal-college" onclick="closeIfBg(event,'modal-college')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>🏫 Add College Directly</h3>
+      <button class="modal-close" onclick="closeModal('modal-college')">✕</button>
+    </div>
+    <div class="fg"><label>College Name</label><input id="mc-cn" placeholder="Full official name of the college"/></div>
+    <div class="fg"><label>Admin Name</label><input id="mc-nm" placeholder="Transport coordinator / admin name"/></div>
+    <div class="fg"><label>Admin Email</label><input id="mc-em" type="email" placeholder="admin@college.edu.in"/></div>
+    <div class="fg"><label>Admin Mobile</label><input id="mc-mb" placeholder="+91 XXXXX XXXXX"/></div>
+    <div class="fg"><label>Admin Password</label><input id="mc-pw" type="password" placeholder="Admin will use this to login"/></div>
+    <div class="modal-actions">
+      <button class="form-btn modal-save-btn" onclick="saveCollege()">Add &amp; Approve</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-college')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     AI CHAT
+═══════════════════════════════════════════ -->
+<button class="chat-fab" onclick="toggleChat()">✦</button>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-header">
+    <div class="chat-header-title">✦ BusTrack AI</div>
+    <div class="chat-header-right">
+      <span class="live-time" id="chat-clock"></span>
+      <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+    </div>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-inp">
+    <input id="chat-input" placeholder="Ask about your bus..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- ═══ CUSTOM CURSOR (desktop) ═══ -->
+<div id="bt-cursor">
+  <div class="bt-ring">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="8" width="18" height="11" rx="3"/>
+      <path d="M7 8V6a5 5 0 0 1 10 0v2"/>
+      <circle cx="8.5" cy="13.5" r="1.5" fill="#2563eb"/>
+      <circle cx="15.5" cy="13.5" r="1.5" fill="#2563eb"/>
+    </svg>
+  </div>
+  <div class="bt-nametag" id="bt-nametag">BusTrack</div>
+</div>
+<div id="bt-trail"></div>
+
+<!-- ═══ TOUCH SPARK CONTAINER (mobile) ═══ -->
+<div id="bt-sparks"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
